@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>童听启蒙 TV · 手机家长端</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card2: #273549;
+      --amber: #f59e0b;
+      --teal: #2dd4bf;
+      --sky: #38bdf8;
+      --indigo: #818cf8;
+      --red: #f87171;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0 0 76px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(8px);
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(245, 158, 11, 0.2); color: var(--amber);
+    }
+    .badge.teal { background: rgba(45, 212, 191, 0.18); color: var(--teal); }
+    .badge.sky { background: rgba(56, 189, 248, 0.2); color: var(--sky); }
+    .badge.indigo { background: rgba(129, 140, 248, 0.2); color: var(--indigo); }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .tabs {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      display: flex; background: #131c2e; border-top: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1; padding: 12px 2px; background: none; border: none;
+      color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { color: var(--amber); border-top: 2px solid var(--amber); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat-box { background: var(--bg); border-radius: 12px; padding: 12px; }
+    .stat-box .label { font-size: 12px; color: var(--muted); }
+    .stat-box .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card2); color: var(--text); font-size: 14px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn.amber { background: var(--amber); color: #1a1200; border-color: var(--amber); }
+    .btn.teal { background: var(--teal); color: #052e2b; border-color: var(--teal); }
+    .btn.sky { background: var(--sky); color: #082f49; border-color: var(--sky); }
+    .btn.danger { background: #7f1d1d; border-color: var(--red); color: #fecaca; }
+    .btn.sm { padding: 6px 10px; font-size: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    .item {
+      background: var(--bg); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .chart {
+      display: flex; align-items: flex-end; gap: 8px; height: 150px;
+      padding: 12px 4px 4px; overflow-x: auto;
+    }
+    .bar-col { flex: 1; min-width: 34px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .bars { display: flex; align-items: flex-end; gap: 3px; height: 105px; }
+    .bar-w { width: 10px; background: var(--amber); border-radius: 3px 3px 0 0; min-height: 2px; }
+    .bar-l { width: 10px; background: var(--teal); border-radius: 3px 3px 0 0; min-height: 2px; }
+    .qr-wrap { text-align: center; padding: 14px; background: #fff; border-radius: 16px; display: inline-block; }
+    .qr-wrap img { width: 220px; height: 220px; display: block; }
+    .crumb { color: var(--sky); font-size: 13px; margin-bottom: 10px; word-break: break-all; }
+    #toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      background: #0b1120; color: var(--amber); border: 1px solid var(--amber);
+      padding: 8px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      display: none; z-index: 99; max-width: 90%; text-align: center;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📺 童听启蒙 · 家长端</h1>
+    <span id="modeBadge" class="badge">加载中...</span>
+  </header>
+  <div id="toast"></div>
+
+  <div class="container">
+    <!-- TAB 1: CONTROL -->
+    <section id="tab-control">
+      <div class="card">
+        <h2>今日护眼概览</h2>
+        <div class="grid3">
+          <div class="stat-box"><div class="label">今日看屏</div><div class="val" id="stWatch" style="color:var(--amber)">--</div></div>
+          <div class="stat-box"><div class="label">今日纯听熏听</div><div class="val" id="stListen" style="color:var(--teal)">--</div></div>
+          <div class="stat-box"><div class="label">剩余观影额度</div><div class="val" id="stRem">--</div></div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="muted" style="margin-bottom:8px">一键远程临时加时（电视立即解锁/延长）：</div>
+          <div class="grid3">
+            <button class="btn amber" onclick="extendMin(5)">+5 分钟</button>
+            <button class="btn amber" onclick="extendMin(15)">+15 分钟</button>
+            <button class="btn amber" onclick="extendMin(30)">+30 分钟</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>桌面模式与护眼规则</h2>
+        <div class="grid2" style="margin-bottom:12px">
+          <button id="btnPlanMode" class="btn" onclick="saveSetting({homeMode:'PLAN'})">📅 计划模式</button>
+          <button id="btnFreeMode" class="btn" onclick="saveSetting({homeMode:'FREE'})">🌈 自由模式</button>
+        </div>
+        <label>每日看屏时长上限（分钟）</label>
+        <div class="row">
+          <input id="inpDailyLimit" type="number" min="5" max="360" style="flex:1" />
+          <button class="btn amber" onclick="saveSetting({dailyWatchLimitMinutes: Number(document.getElementById('inpDailyLimit').value)})">保存</button>
+        </div>
+
+        <label>熏听（关屏纯听）是否计入每日看屏限额</label>
+        <select id="selCountAudio" onchange="saveSetting({countAudioInLimit: this.value==='true'})">
+          <option value="false">不计入看屏限额（护眼磨耳朵推荐）</option>
+          <option value="true">合并计入每日总时长上限</option>
+        </select>
+
+        <label>断点续播（自动记住每集上次观看位置）</label>
+        <select id="selResume" onchange="saveSetting({resumePlaybackEnabled: this.value==='true'})">
+          <option value="true">开启断点续播（推荐）</option>
+          <option value="false">关闭（每次从头播放）</option>
+        </select>
+
+        <label>老人带娃长按快捷加时</label>
+        <div class="grid2">
+          <select id="selElder" onchange="saveElder()">
+            <option value="true">开启（锁屏页长按确认3秒）</option>
+            <option value="false">关闭（仅限密码加时）</option>
+          </select>
+          <input id="inpElderMax" type="number" min="5" max="180" placeholder="每日上限(分)" onchange="saveElder()" />
+        </div>
+
+        <label>修改电视遥控器 4 位方向键密码（4个字母逗号分隔：U上 D下 L左 R右）</label>
+        <div class="row">
+          <input id="inpPin" type="text" placeholder="例如 U,U,D,D" style="flex:1" />
+          <button class="btn" onclick="savePin()">更新密码</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>今日计划课表预览</h2>
+        <div id="todayScheduleList" class="muted">暂无</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUARK CLOUD DRIVE -->
+    <section id="tab-quark" class="hidden">
+      <div id="quarkLoggedOutBox" class="card">
+        <h2>☁️ 登录夸克网盘（支持会员高速在线播放）</h2>
+        <p class="muted">推荐方式一：生成二维码用夸克 App 扫码（也可在电视端家长后台直接扫）；方式二：粘贴浏览器 Cookie 兜底秒登。</p>
+
+        <div style="margin:12px 0">
+          <button class="btn sky" onclick="startQuarkQr()">📷 生成夸克扫码登录二维码</button>
+        </div>
+        <div id="quarkQrArea" class="hidden" style="text-align:center;margin:14px 0">
+          <div class="qr-wrap"><img id="quarkQrImg" src="" alt="夸克登录二维码" /></div>
+          <div id="quarkQrStatus" class="muted" style="margin-top:8px;color:var(--amber)">请使用夸克 App 扫码确认登录...</div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0" />
+        <label>方式二（兜底）：粘贴 pan.quark.cn 完整 Cookie 登录</label>
+        <textarea id="inpQuarkCookie" rows="3" placeholder="在电脑浏览器登录 pan.quark.cn，F12 开发者工具 Network 中复制请求头里的 Cookie 粘贴于此"></textarea>
+        <div style="margin-top:10px">
+          <button class="btn amber" style="width:100%" onclick="loginQuarkCookie()">使用 Cookie 登录夸克网盘</button>
+        </div>
+      </div>
+
+      <div id="quarkLoggedInBox" class="hidden">
+        <div class="card">
+          <div class="between">
+            <div>
+              <h2 style="margin:0" id="qkNick">☁️ 夸克账号</h2>
+              <span id="qkMember" class="badge" style="margin-top:6px;display:inline-block">已登录</span>
+            </div>
+            <div class="row">
+              <button class="btn teal sm" onclick="syncQuark()">🔄 同步网盘片库</button>
+              <button class="btn danger sm" onclick="logoutQuark()">退出</button>
+            </div>
+          </div>
+
+          <label style="margin-top:14px">在线播放默认画质（播放页随时可切换）</label>
+          <select id="selQuarkQuality" onchange="saveSetting({quarkPreferredQuality: this.value})">
+            <option value="original">会员原画直链优先（保留双语音轨，异常自动降级超清）</option>
+            <option value="super">超清 1080P / 4K（云端转码 HLS，起播快）</option>
+            <option value="high">高清 720P（流畅省宽带）</option>
+            <option value="normal">流畅 480P</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="between">
+            <h2>📂 浏览夸克目录并导入合集</h2>
+            <button id="btnQkUp" class="btn sm hidden" onclick="quarkGoUp()">⬆ 上一级</button>
+          </div>
+          <div id="qkPathCrumb" class="crumb">/</div>
+          <div class="row" style="margin-bottom:12px">
+            <button class="btn amber sm" onclick="importCurrentQuarkDir(false)">+ 导入当前文件夹</button>
+            <button class="btn sky sm" onclick="importCurrentQuarkDir(true)">⚡ 批量导入全部子文件夹</button>
+          </div>
+          <div id="qkFileList" class="muted">加载中...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PLANS -->
+    <section id="tab-plans" class="hidden">
+      <div class="card">
+        <h2>新建启蒙计划（支持本地与夸克合集）</h2>
+        <label>选择电视上的动画/音频合集</label>
+        <select id="planCol"></select>
+
+        <label>快速套用模板</label>
+        <div class="row" id="presetBtns" style="margin-bottom:8px"></div>
+
+        <label>计划名称</label>
+        <input id="planName" placeholder="例如：小鼠波波 · 庆爸7天循环" />
+
+        <label>排课策略</label>
+        <select id="planStrategy">
+          <option value="BATCH_CYCLE">批次循环（每批看N天 + 间隔回炉复习）</option>
+          <option value="SLIDING_WINDOW">滚动推进（每天新学N集 + 复习前K集）</option>
+        </select>
+
+        <div class="grid2">
+          <div>
+            <label>每批集数 / 每日新学集数</label>
+            <input id="planBatch" type="number" value="3" min="1" max="20" />
+          </div>
+          <div>
+            <label>循环天数（如 7 天）</label>
+            <input id="planCycle" type="number" value="7" min="1" max="30" />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>起始集号</label>
+            <input id="planStart" type="number" value="1" min="1" />
+          </div>
+          <div>
+            <label>结束集号（0表示全集）</label>
+            <input id="planEnd" type="number" value="0" min="0" />
+          </div>
+        </div>
+
+        <label>自动复习间隔（批次模式填回炉天数如 7,14；滚动模式填复习集数如 3）</label>
+        <input id="planReview" value="7,14" />
+
+        <label>进度推进方式</label>
+        <select id="planAutoAdv">
+          <option value="false">手动/打卡推进（某天没看不会跳过进度）</option>
+          <option value="true">按自然日每天自动推进 +1 天</option>
+        </select>
+
+        <div style="margin-top:14px">
+          <button class="btn amber" style="width:100%" onclick="createPlan()">保存并启用计划</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>已有启蒙计划</h2>
+        <div id="plansList"></div>
+        <div id="planPreviewBox" class="hidden" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REPORTS -->
+    <section id="tab-reports" class="hidden">
+      <div class="card">
+        <div class="between">
+          <h2>近 14 天看屏 vs 熏听趋势</h2>
+          <a class="btn teal sm" href="/api/report/csv">⬇ 导出 CSV</a>
+        </div>
+        <div class="muted">橙色=看屏时长 · 青色=关屏熏听时长（单位：分钟）</div>
+        <div id="chartBox" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <h2>每集刷遍数统计</h2>
+        <div id="epStatsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LIBRARY & APPS TIME WINDOWS -->
+    <section id="tab-library" class="hidden">
+      <div class="card">
+        <div class="between">
+          <h2>🛡 休眠唤醒守护 & 护眼壁纸</h2>
+          <span id="guardBadge" class="badge">检查中</span>
+        </div>
+        <label>护眼壁纸（Aerial 桌面背景）</label>
+        <div class="row" id="wallpaperBtns" style="margin-bottom:10px"></div>
+        <div class="grid2">
+          <select id="selGuardEnabled" onchange="saveSetting({guardEnabled: this.value==='true'})">
+            <option value="true">休眠唤醒与桌面守护：开启</option>
+            <option value="false">休眠唤醒与桌面守护：暂停</option>
+          </select>
+          <select id="selFilterHome" onchange="saveSetting({guardFilterHomeKey: this.value==='true'})">
+            <option value="false">窗口拉回模式（推荐零卡顿）</option>
+            <option value="true">拦截主页键（不闪原桌面）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <h2>⏰ 第三方 App 开放时间段</h2>
+          <span id="appWinBadge" class="badge">--</span>
+        </div>
+        <p class="muted">默认未设时段时全部第三方 App 锁定，只能看已配置的启蒙视频；时段结束会自动把孩子拉回桌面。</p>
+        <div class="grid2">
+          <div>
+            <label>开始时间</label>
+            <input id="winStart" type="time" value="19:00" />
+          </div>
+          <div>
+            <label>结束时间</label>
+            <input id="winEnd" type="time" value="20:00" />
+          </div>
+        </div>
+        <label>生效日期</label>
+        <select id="winDays">
+          <option value="1,2,3,4,5,6,7">每天（周一至周日）</option>
+          <option value="1,2,3,4,5">仅工作日（周一至周五）</option>
+          <option value="6,7">仅周末（周六、周日）</option>
+        </select>
+        <div class="row" style="margin-top:10px">
+          <button class="btn amber" style="flex:1" onclick="addAppWindow()">+ 添加开放时段</button>
+          <button class="btn danger sm" onclick="clearAppWindows()">清空全锁定</button>
+        </div>
+        <div id="appWindowsList" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <h2>📱 电视已安装 App 管理</h2>
+          <button class="btn sm" onclick="loadAppsList()">🔄 刷新列表</button>
+        </div>
+        <div id="tvAppsList" class="muted">点击刷新查看电视上安装的应用</div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <h2>全部视频片库（夸克网盘 + 本地/U盘）</h2>
+          <button class="btn amber sm" onclick="triggerScan()">🔄 扫描本地/U盘</button>
+        </div>
+        <p class="muted">本地片库扫描不会影响已导入的夸克网盘合集。</p>
+        <div id="colList"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('control', this)">🏠 控制</button>
+    <button class="tab-btn" onclick="switchTab('quark', this)">☁️ 夸克</button>
+    <button class="tab-btn" onclick="switchTab('plans', this)">📅 计划</button>
+    <button class="tab-btn" onclick="switchTab('reports', this)">📊 报告</button>
+    <button class="tab-btn" onclick="switchTab('library', this)">🛡 桌面</button>
+  </nav>
+
+  <script>
+    let STATE = null;
+    let qkCrumbs = [{ fid: '0', name: '夸克根目录' }];
+    let qkPollTimer = null;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.style.display = 'none', 3000);
+    }
+
+    function fmtMin(sec) {
+      const m = Math.floor((sec || 0) / 60);
+      return m >= 60 ? `${Math.floor(m/60)}h${m%60}m` : `${m}分钟`;
+    }
+
+    function switchTab(name, btn) {
+      ['control','quark','plans','reports','library'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (name === 'quark' && STATE && STATE.settings.isQuarkLoggedIn) {
+        loadQuarkFiles();
+      }
+      if (name === 'library') {
+        loadAppsList();
+      }
+    }
+
+    async function api(url, body) {
+      const opt = body ? { method: 'POST', headers: {'Content-Type':'application/json; charset=UTF-8'}, body: JSON.stringify(body) } : {};
+      const res = await fetch(url, opt);
+      return await res.json();
+    }
+
+    async function loadState() {
+      STATE = await api('/api/state');
+      render();
+    }
+
+    function render() {
+      if (!STATE || !STATE.ok) return;
+      const s = STATE.settings;
+      const q = STATE.quota;
+
+      const badge = document.getElementById('modeBadge');
+      badge.textContent = s.homeMode === 'PLAN' ? '📅 计划模式' : '🌈 自由模式';
+      badge.className = 'badge' + (s.homeMode === 'FREE' ? ' teal' : '');
+
+      document.getElementById('btnPlanMode').className = 'btn' + (s.homeMode === 'PLAN' ? ' amber' : '');
+      document.getElementById('btnFreeMode').className = 'btn' + (s.homeMode === 'FREE' ? ' teal' : '');
+
+      document.getElementById('stWatch').textContent = fmtMin(q.watchSecondsUsed);
+      document.getElementById('stListen').textContent = fmtMin(q.listenSecondsUsed);
+      document.getElementById('stRem').textContent = fmtMin(q.remainingSeconds);
+
+      document.getElementById('inpDailyLimit').value = s.dailyWatchLimitMinutes;
+      document.getElementById('selCountAudio').value = String(s.countAudioInLimit);
+      document.getElementById('selResume').value = String(s.resumePlaybackEnabled);
+      document.getElementById('selElder').value = String(s.elderQuickExtendEnabled);
+      document.getElementById('inpElderMax').value = s.elderDailyMaxMinutes;
+      document.getElementById('inpPin').value = s.pin;
+
+      // Quark UI state
+      document.getElementById('quarkLoggedOutBox').classList.toggle('hidden', !!s.isQuarkLoggedIn);
+      document.getElementById('quarkLoggedInBox').classList.toggle('hidden', !s.isQuarkLoggedIn);
+      if (s.isQuarkLoggedIn) {
+        document.getElementById('qkNick').textContent = '☁️ ' + (s.quarkNickname || '夸克账号');
+        document.getElementById('qkMember').textContent = s.quarkMemberLabel || '已登录';
+        document.getElementById('selQuarkQuality').value = s.quarkPreferredQuality || 'original';
+      }
+
+      // Today schedule
+      const sched = STATE.todaySchedule || [];
+      document.getElementById('todayScheduleList').innerHTML = sched.length ? sched.map(x => `
+        <div class="item between">
+          <div>
+            <div><strong>${x.sourceType==='QUARK'?'☁️ ':''}${x.title}</strong></div>
+            <div class="muted">${x.collectionTitle} · 第${x.episodeIndex}集 · 看${x.watchCount}遍 听${x.listenCount}遍</div>
+          </div>
+          <span class="badge ${x.tag==='自动复习'?'indigo':''}">${x.tag} · ${x.cycleLabel}</span>
+        </div>
+      `).join('') : '<div class="muted">今日暂无排课，请先导入夸克网盘或本地片库，再切到【📅 计划】创建启蒙路线。</div>';
+
+      // Guard, Wallpapers & App Windows
+      const gs = STATE.guardStatus || {};
+      const gb = document.getElementById('guardBadge');
+      gb.textContent = gs.guardRunning ? '守护运行中 ✓' : '待 ADB 授权';
+      gb.className = 'badge ' + (gs.guardRunning ? 'teal' : '');
+      document.getElementById('selGuardEnabled').value = String(s.guardEnabled !== false);
+      document.getElementById('selFilterHome').value = String(!!s.guardFilterHomeKey);
+
+      document.getElementById('wallpaperBtns').innerHTML = (STATE.wallpapers || []).map(w => `
+        <button class="btn sm ${s.wallpaperId===w.id?'amber':''}" onclick="saveSetting({wallpaperId:'${w.id}'})">${w.name}</button>
+      `).join('');
+
+      const awStatus = gs.appWindowStatus || {};
+      const ab = document.getElementById('appWinBadge');
+      ab.textContent = awStatus.isOpenNow ? ('🟢 ' + awStatus.summaryText) : ('🔒 ' + (awStatus.summaryText || '未开放'));
+      ab.className = 'badge ' + (awStatus.isOpenNow ? 'teal' : '');
+
+      const wins = s.appTimeWindows || [];
+      const fmtM = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
+      const fmtD = arr => {
+        const key = (arr||[]).slice().sort((a,b)=>a-b).join(',');
+        if (key === '1,2,3,4,5,6,7') return '每天';
+        if (key === '1,2,3,4,5') return '工作日';
+        if (key === '6,7') return '周末';
+        return key;
+      };
+      document.getElementById('appWindowsList').innerHTML = wins.length ? wins.map(w => `
+        <div class="item between">
+          <div>
+            <strong>${fmtD(w.daysOfWeek)} ${fmtM(w.startMinute)}–${fmtM(w.endMinute)}</strong>
+            <div class="muted">${w.label || '开放时段'}</div>
+          </div>
+          <div class="row">
+            <button class="btn sm ${w.enabled?'teal':''}" onclick="toggleAppWindow('${w.id}')">${w.enabled?'已启用':'已停用'}</button>
+            <button class="btn sm danger" onclick="deleteAppWindow('${w.id}')">删除</button>
+          </div>
+        </div>
+      `).join('') : '<div class="muted">当前无开放时段（全部第三方 App 已锁定，仅可看配置好的启蒙视频）。</div>';
+
+      // Collections select & library list
+      const cols = STATE.collections || [];
+      document.getElementById('planCol').innerHTML = cols.length
+        ? cols.map(c => `<option value="${c.id}">${c.sourceType==='QUARK'?'[夸克] ':'[本地] '}${c.title}（${c.episodeCount}集）</option>`).join('')
+        : '<option value="">请先导入夸克网盘或扫描本地资源</option>';
+
+      document.getElementById('colList').innerHTML = cols.length ? cols.map(c => `
+        <div class="item between">
+          <div>
+            <div>
+              <span class="badge ${c.sourceType==='QUARK'?'sky':'teal'}" style="margin-right:6px">${c.sourceType==='QUARK'?'☁️ 夸克':'💾 本地'}</span>
+              <strong>${c.title}</strong> <span class="muted">(${c.episodeCount}集)</span>
+            </div>
+            <div class="muted" style="word-break:break-all;margin-top:4px">${c.folderPath}</div>
+          </div>
+          <div class="row">
+            <button class="btn sm ${c.enabledInFreeMode?'teal':''}" onclick="toggleCol('${c.id}', ${!c.enabledInFreeMode})">
+              ${c.enabledInFreeMode ? '显示中' : '已隐藏'}
+            </button>
+            ${c.sourceType==='QUARK' ? `<button class="btn sm danger" onclick="deleteCol('${c.id}')">移除</button>` : ''}
+          </div>
+        </div>
+      `).join('') : '<div class="muted">暂无合集，可到【☁️ 夸克】导入网盘目录或点上方扫描本地/U盘。</div>';
+
+      // Presets
+      document.getElementById('presetBtns').innerHTML = (STATE.presets || []).map(p => `
+        <button class="btn sm" onclick='applyPreset(${JSON.stringify(p)})'>${p.title}</button>
+      `).join('');
+
+      // Plans list
+      const plans = STATE.plans || [];
+      document.getElementById('plansList').innerHTML = plans.length ? plans.map(p => `
+        <div class="item">
+          <div class="between">
+            <strong>${p.name}</strong>
+            <span class="badge ${p.isActive?'teal':''}">${p.isActive ? '进行中 · 第'+p.currentDay+'天' : '已暂停'}</span>
+          </div>
+          <div class="muted" style="margin:6px 0">
+            ${p.strategy==='SLIDING_WINDOW' ? `滚动推进 · 每天${p.batchSize}集新 · 复习${p.reviewIntervalsCsv}集` : `批次循环 · 每批${p.batchSize}集连看${p.cycleDays}天 · 回炉间隔${p.reviewIntervalsCsv}天`}
+          </div>
+          <div class="row">
+            <button class="btn sm" onclick="planAction(${p.id},'rewind')">⬅ 上一天</button>
+            <button class="btn sm amber" onclick="planAction(${p.id},'advance')">➡ 推进下一天</button>
+            <button class="btn sm" onclick="previewPlan(${p.id})">📆 预览7天</button>
+            <button class="btn sm" onclick="planAction(${p.id},'toggle')">${p.isActive?'暂停':'启用'}</button>
+            <button class="btn sm danger" onclick="planAction(${p.id},'delete')">删除</button>
+          </div>
+        </div>
+      `).join('') : '<div class="muted">暂未创建任何启蒙计划。</div>';
+
+      // Reports chart
+      const sums = (STATE.dailySummaries || []).slice(-14);
+      const maxSec = Math.max(60, ...sums.map(r => Math.max(r.watchSeconds, r.listenSeconds)));
+      document.getElementById('chartBox').innerHTML = sums.length ? sums.map(r => {
+        const wh = Math.round((r.watchSeconds / maxSec) * 100);
+        const lh = Math.round((r.listenSeconds / maxSec) * 100);
+        return `<div class="bar-col">
+          <div class="muted" style="font-size:10px">${Math.round((r.watchSeconds+r.listenSeconds)/60)}m</div>
+          <div class="bars">
+            <div class="bar-w" style="height:${wh}%"></div>
+            <div class="bar-l" style="height:${lh}%"></div>
+          </div>
+          <div class="muted" style="font-size:10px;margin-top:4px">${r.dateKey.slice(5)}</div>
+        </div>`;
+      }).join('') : '<div class="muted">暂无学习记录</div>';
+
+      const stats = STATE.episodeStats || [];
+      document.getElementById('epStatsList').innerHTML = stats.length ? stats.map(e => `
+        <div class="item between">
+          <div>
+            <div><strong>${e.episodeTitle}</strong></div>
+            <div class="muted">${e.collectionTitle} · 第${e.episodeIndex}集</div>
+          </div>
+          <div style="text-align:right">
+            <div style="color:var(--amber);font-size:13px;font-weight:700">看 ${e.watchCount} 遍 · 听 ${e.listenCount} 遍</div>
+            <div class="muted">看${fmtMin(e.watchSecondsTotal)} / 听${fmtMin(e.listenSecondsTotal)}</div>
+          </div>
+        </div>
+      `).join('') : '<div class="muted">开始播放或熏听后这里会自动记录每一集的刷遍数。</div>';
+    }
+
+    // ---- Quark Actions ----
+    async function startQuarkQr() {
+      clearInterval(qkPollTimer);
+      toast('正在向夸克请求扫码二维码...');
+      const r = await api('/api/quark/qr/start', {});
+      if (!r.ok) { toast(r.error || '生成失败'); return; }
+      document.getElementById('quarkQrArea').classList.remove('hidden');
+      document.getElementById('quarkQrImg').src = r.imageUrl;
+      document.getElementById('quarkQrStatus').textContent = '请用夸克 App 扫一扫（本机可截屏后在夸克App相册扫码）...';
+      qkPollTimer = setInterval(async () => {
+        const p = await api('/api/quark/qr/poll');
+        if (p.status === 'logged_in') {
+          clearInterval(qkPollTimer);
+          toast('夸克登录成功：' + (p.account?.nickname || ''));
+          await loadState();
+          loadQuarkFiles();
+        } else if (p.status === 'expired') {
+          clearInterval(qkPollTimer);
+          document.getElementById('quarkQrStatus').textContent = '二维码已过期，请重新点击上方按钮刷新';
+        }
+      }, 2500);
+    }
+
+    async function loginQuarkCookie() {
+      const ck = document.getElementById('inpQuarkCookie').value.trim();
+      if (!ck) { toast('请先粘贴 Cookie'); return; }
+      toast('正在校验夸克 Cookie...');
+      const r = await api('/api/quark/login/cookie', { cookie: ck });
+      if (!r.ok) { toast(r.error || 'Cookie 校验失败'); return; }
+      toast('夸克登录成功：' + (r.account?.nickname || ''));
+      document.getElementById('inpQuarkCookie').value = '';
+      await loadState();
+      loadQuarkFiles();
+    }
+
+    async function logoutQuark() {
+      await api('/api/quark/logout', {});
+      qkCrumbs = [{ fid: '0', name: '夸克根目录' }];
+      toast('已退出夸克网盘');
+      loadState();
+    }
+
+    function currentQuarkPath() {
+      return '/' + qkCrumbs.slice(1).map(c => c.name).join('/');
+    }
+
+    async function loadQuarkFiles() {
+      const cur = qkCrumbs[qkCrumbs.length - 1];
+      document.getElementById('qkPathCrumb').textContent = '当前路径：' + currentQuarkPath();
+      document.getElementById('btnQkUp').classList.toggle('hidden', qkCrumbs.length <= 1);
+      document.getElementById('qkFileList').innerHTML = '<div class="muted">正在读取夸克目录...</div>';
+
+      const r = await api('/api/quark/files?pdir_fid=' + encodeURIComponent(cur.fid));
+      if (!r.ok) {
+        document.getElementById('qkFileList').innerHTML = `<div style="color:var(--red)">${r.error || '加载失败'}</div>`;
+        return;
+      }
+      const list = r.files || [];
+      if (!list.length) {
+        document.getElementById('qkFileList').innerHTML = '<div class="muted">此目录下没有文件夹或音视频文件</div>';
+        return;
+      }
+      document.getElementById('qkFileList').innerHTML = list.map(f => {
+        if (f.isDir) {
+          const safeName = f.name.replace(/'/g, "\\'");
+          return `<div class="item between">
+            <div style="flex:1;cursor:pointer" onclick="quarkEnter('${f.fid}','${safeName}')">
+              <strong>📁 ${f.name}</strong>
+            </div>
+            <div class="row">
+              <button class="btn sm" onclick="quarkEnter('${f.fid}','${safeName}')">打开</button>
+              <button class="btn sm amber" onclick="importQuarkFolder('${f.fid}','${safeName}',false)">导入</button>
+            </div>
+          </div>`;
+        }
+        const mb = Math.round((f.sizeBytes || 0) / 1048576);
+        return `<div class="item between">
+          <div class="muted" style="flex:1;word-break:break-all">${f.isAudio?'🎧 ':'🎬 '}${f.name}</div>
+          <span class="muted">${mb} MB</span>
+        </div>`;
+      }).join('');
+    }
+
+    function quarkEnter(fid, name) {
+      qkCrumbs.push({ fid, name });
+      loadQuarkFiles();
+    }
+
+    function quarkGoUp() {
+      if (qkCrumbs.length > 1) {
+        qkCrumbs.pop();
+        loadQuarkFiles();
+      }
+    }
+
+    async function importQuarkFolder(fid, name, batchSubfolders) {
+      toast(batchSubfolders ? '正在批量扫描并导入子文件夹...' : `正在导入「${name}」...`);
+      const p = currentQuarkPath() === '/' ? '/' + name : currentQuarkPath() + '/' + name;
+      const r = await api('/api/quark/import', { fid, name, path: p, batchSubfolders });
+      toast(r.ok ? (r.result?.summary || '导入完成') : (r.error || '导入失败'));
+      loadState();
+    }
+
+    async function importCurrentQuarkDir(batchSubfolders) {
+      const cur = qkCrumbs[qkCrumbs.length - 1];
+      toast(batchSubfolders ? '正在批量导入当前目录下的全部子文件夹...' : `正在导入当前目录「${cur.name}」...`);
+      const r = await api('/api/quark/import', {
+        fid: cur.fid,
+        name: cur.name,
+        path: currentQuarkPath(),
+        batchSubfolders
+      });
+      toast(r.ok ? (r.result?.summary || '导入完成') : (r.error || '导入失败'));
+      loadState();
+    }
+
+    async function syncQuark() {
+      toast('正在同步全部已导入的夸克合集...');
+      const r = await api('/api/quark/sync', {});
+      toast(r.ok ? (r.result?.summary || '同步完成') : (r.error || '同步失败'));
+      loadState();
+    }
+
+    // ---- Existing Actions ----
+    function applyPreset(p) {
+      document.getElementById('planStrategy').value = p.strategy;
+      document.getElementById('planBatch').value = p.batchSize;
+      document.getElementById('planCycle').value = p.cycleDays;
+      document.getElementById('planReview').value = p.reviewIntervalsCsv;
+      const sel = document.getElementById('planCol');
+      const colName = sel.options[sel.selectedIndex]?.text?.replace(/^\[(夸克|本地)\]\s*/, '').split('（')[0] || '';
+      document.getElementById('planName').value = colName ? `${colName} · ${p.title.split(' ')[0]}` : p.title;
+      toast('已套用模板：' + p.title);
+    }
+
+    async function extendMin(m) {
+      const r = await api('/api/extend', { minutes: m });
+      toast(r.ok ? `已远程为电视加时 +${r.addedMinutes} 分钟` : (r.error || '失败'));
+      loadState();
+    }
+
+    async function saveSetting(obj) {
+      await api('/api/settings', obj);
+      toast('设置已同步到电视');
+      loadState();
+    }
+
+    function saveElder() {
+      saveSetting({
+        elderQuickExtendEnabled: document.getElementById('selElder').value === 'true',
+        elderDailyMaxMinutes: Number(document.getElementById('inpElderMax').value || 30)
+      });
+    }
+
+    function savePin() {
+      const raw = document.getElementById('inpPin').value.trim().toUpperCase();
+      const parts = raw.split(',').map(x => x.trim()).filter(x => ['U','D','L','R'].includes(x));
+      if (parts.length !== 4) { toast('请输入 4 个方向字母，例如 U,U,D,D'); return; }
+      saveSetting({ pin: parts.join(',') });
+    }
+
+    async function createPlan() {
+      const colId = document.getElementById('planCol').value;
+      if (!colId) { toast('请先选择合集'); return; }
+      const r = await api('/api/plans', {
+        collectionId: colId,
+        name: document.getElementById('planName').value,
+        strategy: document.getElementById('planStrategy').value,
+        batchSize: Number(document.getElementById('planBatch').value || 3),
+        cycleDays: Number(document.getElementById('planCycle').value || 7),
+        startEpisodeIndex: Number(document.getElementById('planStart').value || 1),
+        endEpisodeIndex: Number(document.getElementById('planEnd').value || 0),
+        reviewIntervalsCsv: document.getElementById('planReview').value,
+        autoAdvanceByCalendar: document.getElementById('planAutoAdv').value === 'true'
+      });
+      toast(r.ok ? '启蒙计划已创建并同步到电视首页' : (r.error || '创建失败'));
+      loadState();
+    }
+
+    async function planAction(id, action) {
+      await api('/api/plans/action', { id, action });
+      toast('计划进度已更新');
+      loadState();
+    }
+
+    async function previewPlan(id) {
+      const r = await api(`/api/plans/preview?id=${id}&days=7`);
+      if (!r.ok) return;
+      const box = document.getElementById('planPreviewBox');
+      box.classList.remove('hidden');
+      box.innerHTML = '<h3>未来 7 天课表预览</h3>' + r.preview.map(d => `
+        <div class="item">
+          <div style="color:var(--amber);font-weight:700;margin-bottom:4px">第 ${d.day} 天</div>
+          <div class="muted">${d.episodes.map(e => `[${e.tag}] 第${e.index}集 ${e.title}`).join('<br/>')}</div>
+        </div>
+      `).join('');
+    }
+
+    async function triggerScan() {
+      toast('正在扫描电视本地与 U 盘目录...');
+      const r = await api('/api/scan', {});
+      toast(r.ok ? `扫描完成：${r.report.collectionCount} 个合集，${r.report.episodeCount} 集` : '扫描失败');
+      loadState();
+    }
+
+    async function toggleCol(id, enabled) {
+      await api('/api/collections/toggle', { id, enabled });
+      loadState();
+    }
+
+    async function deleteCol(id) {
+      await api('/api/collections/delete', { id });
+      toast('已移除该夸克合集');
+      loadState();
+    }
+
+    // ---- Apps & Open Time Windows Actions ----
+    function parseTimeToMin(val) {
+      const [h, m] = (val || '19:00').split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    async function addAppWindow() {
+      const startMinute = parseTimeToMin(document.getElementById('winStart').value);
+      const endMinute = parseTimeToMin(document.getElementById('winEnd').value);
+      if (startMinute === endMinute) { toast('开始和结束时间不能相同'); return; }
+      const days = document.getElementById('winDays').value.split(',').map(Number);
+      await api('/api/apps/windows', { action: 'add', label: '开放时段', startMinute, endMinute, daysOfWeek: days });
+      toast('已添加 App 开放时间段');
+      loadState();
+    }
+
+    async function toggleAppWindow(id) {
+      await api('/api/apps/windows', { action: 'toggle', id });
+      loadState();
+    }
+
+    async function deleteAppWindow(id) {
+      await api('/api/apps/windows', { action: 'delete', id });
+      toast('已删除时段');
+      loadState();
+    }
+
+    async function clearAppWindows() {
+      await api('/api/apps/windows', { action: 'clear' });
+      toast('已清空时段：所有第三方 App 已锁定');
+      loadState();
+    }
+
+    async function loadAppsList() {
+      const r = await api('/api/apps');
+      if (!r.ok) return;
+      const apps = r.apps || [];
+      document.getElementById('tvAppsList').innerHTML = apps.length ? apps.map(a => `
+        <div class="item between">
+          <div>
+            <strong>${a.label}</strong>
+            <div class="muted">${a.packageName}</div>
+          </div>
+          <div class="row">
+            <button class="btn sm ${a.hidden?'':'teal'}" onclick="setAppPolicy('${a.packageName}', ${!a.hidden}, ${a.alwaysBlocked})">${a.hidden?'已隐藏':'显示中'}</button>
+            <button class="btn sm ${a.alwaysBlocked?'danger':''}" onclick="setAppPolicy('${a.packageName}', ${a.hidden}, ${!a.alwaysBlocked})">${a.alwaysBlocked?'永不开放':'按时段'}</button>
+          </div>
+        </div>
+      `).join('') : '<div class="muted">未检测到其他已安装应用</div>';
+    }
+
+    async function setAppPolicy(pkg, hidden, alwaysBlocked) {
+      await api('/api/apps/policy', { packageName: pkg, hidden, alwaysBlocked });
+      loadAppsList();
+    }
+
+    loadState();
+  </script>
+</body>
+</html>

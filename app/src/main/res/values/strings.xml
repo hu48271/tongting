@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">童听启蒙</string>
+    <string name="guard_service_description">童听启蒙桌面守护：仅监听前台窗口切换，用于电视休眠唤醒后自动回到童听桌面，并在非开放时段保护孩子不误入其他应用（绝不读取任何屏幕内容）。</string>
+</resources>

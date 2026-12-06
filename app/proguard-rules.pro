@@ -1,0 +1,2 @@
+-keep class com.tongting.tv.web.** { *; }
+-keep class com.tongting.tv.data.db.** { *; }
